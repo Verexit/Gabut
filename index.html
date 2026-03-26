@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>xz0rn13 // portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050a05;
+    --bg2: #080f08;
+    --green: #00ff41;
+    --green2: #00cc33;
+    --green3: #004d14;
+    --amber: #ffb000;
+    --red: #ff3333;
+    --cyan: #00ffe0;
+    --dim: #1a2e1a;
+    --text: #c8ffc8;
+    --muted: #4a7a4a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed;
+    width: 20px; height: 20px;
+    border: 1.5px solid var(--green);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: screen;
+  }
+  #cursor-dot {
+    position: fixed;
+    width: 4px; height: 4px;
+    background: var(--green);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,255,65,0.015) 2px,
+      rgba(0,255,65,0.015) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* Noise grain */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 99;
+    opacity: 0.4;
+  }
+
+  /* Boot screen */
+  #boot {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  #boot-text {
+    font-size: clamp(11px, 1.5vw, 13px);
+    color: var(--green2);
+    white-space: pre;
+    line-height: 1.6;
+    text-align: left;
+    width: min(700px, 100%);
+  }
+  #boot-bar {
+    width: min(700px, 100%);
+    margin-top: 1.5rem;
+    height: 3px;
+    background: var(--green3);
+    position: relative;
+    overflow: hidden;
+  }
+  #boot-bar::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; height: 100%;
+    width: 0;
+    background: var(--green);
+    animation: bootload 2.5s ease forwards 0.5s;
+    box-shadow: 0 0 10px var(--green);
+  }
+  @keyframes bootload { to { width: 100%; } }
+
+  /* Main layout */
+  #main {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+  #main.visible { opacity: 1; }
+
+  /* Header */
+  header {
+    border-bottom: 1px solid var(--green3);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .ascii-name {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    color: var(--green);
+    text-shadow: 0 0 20px rgba(0,255,65,0.5), 0 0 60px rgba(0,255,65,0.2);
+    letter-spacing: -1px;
+    line-height: 1;
+    animation: flicker 8s infinite;
+  }
+  @keyframes flicker {
+    0%,95%,100% { opacity: 1; }
+    96% { opacity: 0.7; }
+    97% { opacity: 1; }
+    98% { opacity: 0.5; }
+    99% { opacity: 1; }
+  }
+  .handle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .handle span { color: var(--green2); }
+  .status-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .badge {
+    padding: 4px 10px;
+    border: 1px solid;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .badge.online { border-color: var(--green); color: var(--green); animation: pulse-badge 2s infinite; }
+  .badge.trading { border-color: var(--amber); color: var(--amber); }
+  .badge.idx { border-color: var(--cyan); color: var(--cyan); }
+  @keyframes pulse-badge {
+    0%,100% { box-shadow: 0 0 0 0 rgba(0,255,65,0.3); }
+    50% { box-shadow: 0 0 0 4px rgba(0,255,65,0); }
+  }
+  .ticker-bar {
+    margin-top: 1.2rem;
+    font-size: 11px;
+    color: var(--muted);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .ticker-inner {
+    display: inline-block;
+    animation: ticker 25s linear infinite;
+  }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .t-up { color: var(--green); }
+  .t-dn { color: var(--red); }
+
+  /* Section styles */
+  section { margin-bottom: 2.5rem; }
+  .sec-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sec-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--green3);
+  }
+  .sec-label .icon { color: var(--green); }
+
+  /* About */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 600px) { .about-grid { grid-template-columns: 1fr; } }
+  .info-block {
+    background: var(--bg2);
+    border: 1px solid var(--green3);
+    padding: 1rem 1.2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .info-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--green);
+  }
+  .info-block .label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .info-block .value {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .info-block .value .hl { color: var(--green); }
+  .info-block .value .hl2 { color: var(--amber); }
+
+  /* Skills terminal */
+  .terminal-box {
+    background: var(--bg2);
+    border: 1px solid var(--green3);
+    overflow: hidden;
+  }
+  .term-header {
+    background: var(--green3);
+    padding: 6px 12px;
+    font-size: 10px;
+    color: var(--green2);
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .term-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .term-dot.r { background: #ff5f56; }
+  .term-dot.y { background: #ffbd2e; }
+  .term-dot.g { background: #27c93f; }
+  .term-body { padding: 1rem 1.2rem; font-size: 12px; line-height: 2; }
+  .cmd { color: var(--muted); }
+  .cmd .prompt { color: var(--green); }
+  .skill-row { display: flex; align-items: center; gap: 12px; margin: 3px 0; }
+  .skill-name { color: var(--cyan); min-width: 140px; font-size: 12px; }
+  .skill-bar-wrap { flex: 1; height: 6px; background: var(--green3); position: relative; }
+  .skill-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    box-shadow: 0 0 6px var(--green);
+    animation: grow 1.2s ease forwards;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  @keyframes grow { to { transform: scaleX(1); } }
+  .skill-pct { font-size: 10px; color: var(--muted); min-width: 30px; text-align: right; }
+
+  /* Projects */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  .project-card {
+    background: var(--bg2);
+    border: 1px solid var(--green3);
+    padding: 1.2rem;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,255,65,0.03), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .project-card:hover { border-color: var(--green); transform: translateY(-2px); }
+  .project-card:hover::after { opacity: 1; }
+  .proj-tag {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .proj-title { font-size: 15px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+  .proj-desc { font-size: 11px; color: var(--muted); line-height: 1.7; margin-bottom: 12px; }
+  .proj-tech { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tech-chip {
+    font-size: 9px;
+    padding: 2px 8px;
+    border: 1px solid var(--green3);
+    color: var(--cyan);
+    letter-spacing: 1px;
+  }
+
+  /* Trading stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+  }
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--green3);
+    padding: 1rem;
+    text-align: center;
+    position: relative;
+  }
+  .stat-val {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--green);
+    text-shadow: 0 0 15px rgba(0,255,65,0.4);
+    font-family: 'Space Mono', monospace;
+    display: block;
+  }
+  .stat-val.up { color: var(--green); }
+  .stat-val.dn { color: var(--red); }
+  .stat-val.amb { color: var(--amber); }
+  .stat-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; margin-top: 4px; }
+
+  /* Contact / CTA */
+  .contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+  }
+  .cta-btn {
+    padding: 10px 20px;
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+  }
+  .cta-btn:hover {
+    background: var(--green);
+    color: var(--bg);
+    box-shadow: 0 0 20px rgba(0,255,65,0.4);
+  }
+  .cta-btn.ghost { border-color: var(--muted); color: var(--muted); }
+  .cta-btn.ghost:hover { border-color: var(--cyan); color: var(--cyan); background: transparent; box-shadow: none; }
+
+  /* Blink cursor */
+  .blink {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: var(--green);
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+    margin-left: 2px;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Glitch effect on hover for name */
+  .ascii-name:hover {
+    animation: glitch 0.3s ease;
+  }
+  @keyframes glitch {
+    0% { text-shadow: 2px 0 var(--red), -2px 0 var(--cyan); }
+    25% { text-shadow: -2px 0 var(--red), 2px 0 var(--cyan); clip-path: inset(30% 0 40% 0); }
+    50% { text-shadow: 2px 2px var(--amber), -2px -2px var(--cyan); }
+    75% { text-shadow: none; clip-path: none; }
+    100% { text-shadow: 0 0 20px rgba(0,255,65,0.5), 0 0 60px rgba(0,255,65,0.2); }
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--green3);
+    padding-top: 1.5rem;
+    font-size: 10px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  footer span { color: var(--green2); }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+
+<!-- Boot Screen -->
+<div id="boot">
+  <div id="boot-text"></div>
+  <div id="boot-bar"></div>
+</div>
+
+<!-- Main Content -->
+<div id="main">
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="ascii-name">xz0rn13</div>
+        <div class="handle">// <span>Trader</span> & <span>Developer</span> — IDX · Jawa Barat, ID</div>
+      </div>
+      <div class="status-badge">
+        <div class="badge online">● ONLINE</div>
+        <div class="badge trading">MARKET ACTIVE</div>
+        <div class="badge idx">IDX · JKT</div>
+      </div>
+    </div>
+    <div class="ticker-bar">
+      <div class="ticker-inner">
+        &nbsp;&nbsp;&nbsp;BIPI <span class="t-dn">▼ 216</span> &nbsp;·&nbsp; BYAN <span class="t-up">▲ 19400</span> &nbsp;·&nbsp; PTBA <span class="t-up">▲ 2890</span> &nbsp;·&nbsp; ADRO <span class="t-up">▲ 3120</span> &nbsp;·&nbsp; ANTM <span class="t-up">▲ 1580</span> &nbsp;·&nbsp; IHSG <span class="t-dn">▼ 6,470</span> &nbsp;·&nbsp; USDIDR <span class="t-dn">▲ 16,420</span> &nbsp;·&nbsp; BIPI <span class="t-dn">▼ 216</span> &nbsp;·&nbsp; BYAN <span class="t-up">▲ 19400</span> &nbsp;·&nbsp; PTBA <span class="t-up">▲ 2890</span> &nbsp;·&nbsp; ADRO <span class="t-up">▲ 3120</span> &nbsp;·&nbsp; ANTM <span class="t-up">▲ 1580</span> &nbsp;·&nbsp; IHSG <span class="t-dn">▼ 6,470</span> &nbsp;·&nbsp; USDIDR <span class="t-dn">▲ 16,420</span>&nbsp;&nbsp;&nbsp;
+      </div>
+    </div>
+  </header>
+
+  <!-- About -->
+  <section>
+    <div class="sec-label"><span class="icon">▸</span> WHOAMI</div>
+    <div class="about-grid">
+      <div class="info-block">
+        <div class="label">Identity</div>
+        <div class="value">Active trader on <span class="hl">IDX</span> with focus on <span class="hl2">scalping</span> strategies. Sector focus: energy, coal, gold mining, CPO exporters.</div>
+      </div>
+      <div class="info-block">
+        <div class="label">Dev Stack</div>
+        <div class="value">Building <span class="hl">xz0rn13.dev</span> — a public live trading journal powered by <span class="hl2">Three.js</span>, pure TA, no noise.</div>
+      </div>
+      <div class="info-block">
+        <div class="label">Trading Style</div>
+        <div class="value">Pure <span class="hl">technical analysis</span>. Entry zones · TP · SL · R/R. No fundamentals, no noise, no emotions.</div>
+      </div>
+      <div class="info-block">
+        <div class="label">Current Focus</div>
+        <div class="value">Macro: <span class="hl2">elevated oil</span>, weak <span class="hl2">IDR</span>, net foreign selling. Playing beneficiary sectors long.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section>
+    <div class="sec-label"><span class="icon">▸</span> SKILLS.SH</div>
+    <div class="terminal-box">
+      <div class="term-header">
+        <div class="term-dot r"></div>
+        <div class="term-dot y"></div>
+        <div class="term-dot g"></div>
+        <span style="margin-left:6px">bash — xz0rn13@localhost</span>
+      </div>
+      <div class="term-body">
+        <div class="cmd"><span class="prompt">$</span> ./scan_skills.sh --output=bar</div>
+        <br>
+        <div class="skill-row">
+          <span class="skill-name">Technical Analysis</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" style="width:92%;animation-delay:0.1s"></div></div>
+          <span class="skill-pct">92%</span>
+        </div>
+        <div class="skill-row">
+          <span class="skill-name">Scalping / Intraday</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" style="width:88%;animation-delay:0.2s"></div></div>
+          <span class="skill-pct">88%</span>
+        </div>
+        <div class="skill-row">
+          <span class="skill-name">HTML / CSS / JS</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" style="width:80%;animation-delay:0.3s"></div></div>
+          <span class="skill-pct">80%</span>
+        </div>
+        <div class="skill-row">
+          <span class="skill-name">Three.js / WebGL</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" style="width:70%;animation-delay:0.4s"></div></div>
+          <span class="skill-pct">70%</span>
+        </div>
+        <div class="skill-row">
+          <span class="skill-name">Risk Management</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" style="width:85%;animation-delay:0.5s"></div></div>
+          <span class="skill-pct">85%</span>
+        </div>
+        <div class="skill-row">
+          <span class="skill-name">Python / AI Tools</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" style="width:65%;animation-delay:0.6s"></div></div>
+          <span class="skill-pct">65%</span>
+        </div>
+        <br>
+        <div class="cmd"><span class="prompt">$</span> <span class="blink"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section>
+    <div class="sec-label"><span class="icon">▸</span> GIT LOG --PROJECTS</div>
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="proj-tag">● LIVE · TRADING</div>
+        <div class="proj-title">xz0rn13 Trading Journal</div>
+        <div class="proj-desc">Public live trade log with 3D candlestick scene built in Three.js. Pure TA transparency — every entry, TP, and SL logged in real time.</div>
+        <div class="proj-tech">
+          <span class="tech-chip">THREE.JS</span>
+          <span class="tech-chip">HTML/CSS</span>
+          <span class="tech-chip">IDX</span>
+          <span class="tech-chip">TA</span>
+        </div>
+      </div>
+      <div class="project-card">
+        <div class="proj-tag">● WIP · AI</div>
+        <div class="proj-title">Block Blast AI Solver</div>
+        <div class="proj-desc">AI autoplay system for Block Blast (Android). Exploring canvas-based board state extraction + greedy algorithm for optimal piece placement.</div>
+        <div class="proj-tech">
+          <span class="tech-chip">PYTHON</span>
+          <span class="tech-chip">CANVAS API</span>
+          <span class="tech-chip">AI/ML</span>
+        </div>
+      </div>
+      <div class="project-card">
+        <div class="proj-tag">● PERSONAL · TOOLS</div>
+        <div class="proj-title">IDX Sector Screener</div>
+        <div class="proj-desc">Manual sector-level watchlist tracker for IDX. Tags beneficiary vs losing sectors in real macro environments (oil spike, IDR weakness, etc).</div>
+        <div class="proj-tech">
+          <span class="tech-chip">JAVASCRIPT</span>
+          <span class="tech-chip">IDX DATA</span>
+          <span class="tech-chip">MACRO</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trading Stats -->
+  <section>
+    <div class="sec-label"><span class="icon">▸</span> TRADING_STATS.LOG</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-val up">IDX</span>
+        <div class="stat-lbl">Exchange</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-val amb">SCALP</span>
+        <div class="stat-lbl">Primary Style</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-val up">4</span>
+        <div class="stat-lbl">Focus Sectors</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-val up">TA</span>
+        <div class="stat-lbl">Analysis Method</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section>
+    <div class="sec-label"><span class="icon">▸</span> CONTACT</div>
+    <div class="contact-row">
+      <a href="https://github.com/xz0rn13" class="cta-btn" target="_blank">⌥ GitHub</a>
+      <button class="cta-btn ghost" onclick="copyHandle()">⌘ Copy Handle</button>
+      <button class="cta-btn ghost" onclick="window.open('https://stockbit.com','_blank')">↗ Stockbit</button>
+    </div>
+  </section>
+
+  <footer>
+    <div>// <span>xz0rn13</span> · portfolio v1.0 · built with pure HTML/CSS/JS</div>
+    <div>last commit: <span id="commit-date"></span> · branch: <span>main</span></div>
+  </footer>
+</div>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const dot = document.getElementById('cursor-dot');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX - 10 + 'px';
+    cursor.style.top = e.clientY - 10 + 'px';
+    dot.style.left = e.clientX + 'px';
+    dot.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a,button,.project-card').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.style.transform = 'scale(1.8)');
+    el.addEventListener('mouseleave', () => cursor.style.transform = 'scale(1)');
+  });
+
+  // Boot sequence
+  const bootLines = [
+    'BIOS v2.6.1 — xz0rn13 System Init',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    '',
+    '[  OK  ] Loading kernel modules...',
+    '[  OK  ] Mounting filesystem: /home/xz0rn13',
+    '[  OK  ] Starting trade engine...',
+    '[  OK  ] Connecting to IDX data feed...',
+    '[ WARN ] IHSG: bearish pressure detected',
+    '[  OK  ] Sector scanner initialized',
+    '[  OK  ] Three.js renderer loaded',
+    '[  OK  ] Portfolio module compiled',
+    '',
+    'System ready. Welcome back, xz0rn13.',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+  ];
+
+  const bootEl = document.getElementById('boot-text');
+  let i = 0;
+  function typeNext() {
+    if (i < bootLines.length) {
+      bootEl.textContent += bootLines[i] + '\n';
+      i++;
+      setTimeout(typeNext, i < 3 ? 60 : 120);
+    }
+  }
+  typeNext();
+
+  // Hide boot after 3.2s
+  setTimeout(() => {
+    const boot = document.getElementById('boot');
+    boot.style.transition = 'opacity 0.6s ease';
+    boot.style.opacity = '0';
+    setTimeout(() => {
+      boot.style.display = 'none';
+      document.getElementById('main').classList.add('visible');
+    }, 600);
+  }, 3200);
+
+  // Commit date
+  document.getElementById('commit-date').textContent = new Date().toISOString().split('T')[0];
+
+  // Copy handle
+  function copyHandle() {
+    navigator.clipboard.writeText('xz0rn13').then(() => {
+      const btn = event.target;
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => btn.textContent = '⌘ Copy Handle', 1500);
+    });
+  }
+</script>
+</body>
+</html>
